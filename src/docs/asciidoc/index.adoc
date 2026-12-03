@@ -1,0 +1,120 @@
+= Order Service: Dummy Design Note
+Jane Doe <jane.doe@example.com>
+:doctype: article
+:toc:
+:sectnums:
+:icons: font
+
+This document is a placeholder.
+It exists to prove that AsciiDoc holding PlantUML code renders to PDF from Maven.
+
+== Context
+
+The order service takes an order from the web shop, reserves the stock, and asks the payment provider for the money.
+None of this is real.
+
+== Placing an order
+
+A sequence diagram, which PlantUML lays out on its own, without Graphviz.
+
+[plantuml, place-order, svg]
+....
+@startuml
+actor Customer
+participant "Web Shop" as Shop
+participant "Order Service" as Orders
+participant "Stock Service" as Stock
+participant "Payment Provider" as Pay
+
+Customer -> Shop : check out
+Shop -> Orders : POST /orders
+Orders -> Stock : reserve items
+Stock --> Orders : reserved
+Orders -> Pay : charge
+alt payment accepted
+  Pay --> Orders : accepted
+  Orders --> Shop : 201 Created
+  Shop --> Customer : confirmation
+else payment refused
+  Pay --> Orders : refused
+  Orders -> Stock : release items
+  Orders --> Shop : 402 Payment Required
+  Shop --> Customer : error
+end
+@enduml
+....
+
+== Domain model
+
+A class diagram, which PlantUML hands to Graphviz for layout.
+
+[plantuml, domain-model, svg]
+....
+@startuml
+class Order {
+  id : UUID
+  placedAt : Instant
+  status : OrderStatus
+  total() : Money
+}
+
+class OrderLine {
+  quantity : int
+  unitPrice : Money
+}
+
+class Product {
+  sku : String
+  name : String
+}
+
+enum OrderStatus {
+  PLACED
+  PAID
+  SHIPPED
+  CANCELLED
+}
+
+Order "1" *-- "1..*" OrderLine
+OrderLine "*" --> "1" Product
+Order --> OrderStatus
+@enduml
+....
+
+== Order states
+
+[plantuml, order-states, svg]
+....
+@startuml
+[*] --> Placed
+Placed --> Paid : payment accepted
+Placed --> Cancelled : payment refused
+Paid --> Shipped : parcel handed over
+Paid --> Cancelled : customer cancels
+Shipped --> [*]
+Cancelled --> [*]
+@enduml
+....
+
+== Status codes
+
+.Answers of `POST /orders`
+[cols="1,3"]
+|===
+|Status |Meaning
+
+|201
+|The order is placed and paid.
+
+|402
+|The payment provider refused the charge.
+
+|409
+|An item is out of stock.
+|===
+
+[source,java]
+----
+public record Money(BigDecimal amount, Currency currency) {
+}
+----

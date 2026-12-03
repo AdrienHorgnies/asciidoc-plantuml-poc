@@ -1,0 +1,27 @@
+{
+  "name": "asciidoc-plantuml-poc",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/java:1": {
+      "version": "25",
+      "jdkDistro": "graalce",
+      "installMaven": true,
+      "mavenVersion": "3.9.11"
+    }
+  },
+  "mounts": [
+    "source=asciidoc-plantuml-poc-m2,target=/home/vscode/.m2,type=volume"
+  ],
+  "postCreateCommand": "sudo chown vscode:vscode /home/vscode/.m2 && java -version && mvn -version",
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "asciidoctor.asciidoctor-vscode",
+        "jebbs.plantuml",
+        "vscjava.vscode-maven"
+      ]
+    }
+  }
+}
