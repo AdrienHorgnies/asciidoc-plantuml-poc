@@ -25,7 +25,7 @@ mvn
 | Path | Content |
 | --- | --- |
 | `target/docs/index.pdf` | The rendered document |
-| `target/generated-diagrams/*.svg` | One SVG per PlantUML block |
+| `target/docs/*.svg` | One SVG per PlantUML block |
 
 `mvn clean` removes both.
 

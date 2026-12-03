@@ -21,8 +21,6 @@
     <asciidoctorj-pdf.version>2.3.28</asciidoctorj-pdf.version>
     <asciidoctorj-diagram.version>3.2.1</asciidoctorj-diagram.version>
     <asciidoctorj-diagram-plantuml.version>1.2026.2</asciidoctorj-diagram-plantuml.version>
-
-    <diagrams.directory>${project.build.directory}/generated-diagrams</diagrams.directory>
   </properties>
 
   <build>
@@ -61,9 +59,6 @@
             <require>asciidoctor-diagram</require>
           </requires>
           <attributes>
-            <!-- Diagrams are rendered under target/, and the PDF converter reads them back from there. -->
-            <imagesoutdir>${diagrams.directory}</imagesoutdir>
-            <imagesdir>${diagrams.directory}</imagesdir>
             <plantuml-format>svg</plantuml-format>
             <source-highlighter>rouge</source-highlighter>
             <revnumber>${project.version}</revnumber>
